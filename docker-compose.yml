@@ -1,0 +1,71 @@
+services:
+  # MongoDB 서비스
+  mongodb:
+    image: mongo:7.0
+    container_name: da_mongodb
+    restart: unless-stopped
+    ports:
+      - "27018:27017"  # 외부 포트를 27018로 변경 (로컬 MongoDB와 충돌 방지)
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: da_website
+    networks:
+      - da_network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # FastAPI 백엔드 서비스
+  backend:
+    build:
+      context: ./da_server
+      dockerfile: Dockerfile
+    container_name: da_backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017
+      - DATABASE_NAME=da_website
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-your-secret-key-change-in-production}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - da_network
+    volumes:
+      # 개발 시 코드 변경을 반영하려면 주석 해제
+      # - ./da_server:/app
+      - ./da_server/.env:/app/.env:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # React 프론트엔드 서비스
+  frontend:
+    build:
+      context: ./da_frontend
+      dockerfile: Dockerfile
+    container_name: da_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - da_network
+
+volumes:
+  mongodb_data:
+    driver: local
+
+networks:
+  da_network:
+    driver: bridge
+
