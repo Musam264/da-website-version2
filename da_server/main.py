@@ -391,48 +391,40 @@ def login(request: LoginRequest):
             detail=f"로그인 중 오류가 발생했습니다: {str(e)}"
         )
 
-# 프로덕션 환경: React 빌드 파일을 직접 서빙 (단일 서버 배포 시에만 사용)
-# 주의: Docker Compose로 분리 배포 시에는 프론트엔드가 별도 컨테이너로 실행되므로
-# 이 코드는 실행되지 않습니다. 프론트엔드는 포트 3000에서 별도로 서빙됩니다.
+# 프로덕션 환경: React 빌드 파일을 직접 서빙 (바닐라 HTML처럼)
 if is_production:
     # React 빌드 디렉토리 경로
     build_path = os.path.join(os.path.dirname(__file__), "..", "da_frontend", "build")
     static_path = os.path.join(build_path, "static")
     
-    # React 빌드 디렉토리가 존재하는 경우에만 서빙 (단일 서버 배포 시)
-    if os.path.exists(build_path) and os.path.exists(static_path):
-        # React 빌드 디렉토리의 정적 파일 서빙 (CSS, JS, 이미지 등)
+    # React 빌드 디렉토리의 정적 파일 서빙 (CSS, JS, 이미지 등)
+    if os.path.exists(static_path):
         app.mount("/static", StaticFiles(directory=static_path), name="static")
-        
-        # favicon, manifest 등 빌드 루트의 파일들도 서빙
-        @app.get("/favicon.ico")
-        async def favicon():
-            favicon_path = os.path.join(build_path, "favicon.ico")
-            if os.path.exists(favicon_path):
-                return FileResponse(favicon_path)
-        
-        @app.get("/manifest.json")
-        async def manifest():
-            manifest_path = os.path.join(build_path, "manifest.json")
-            if os.path.exists(manifest_path):
-                return FileResponse(manifest_path)
-        
-        @app.get("/robots.txt")
-        async def robots():
-            robots_path = os.path.join(build_path, "robots.txt")
-            if os.path.exists(robots_path):
-                return FileResponse(robots_path)
-        
-        # React 라우팅을 위한 모든 경로를 index.html로 리다이렉트
-        # API 경로는 위에서 이미 처리되므로 여기서는 React 앱만 처리
-        @app.get("/{full_path:path}")
-        async def serve_react_app(full_path: str):
-            # API 경로는 제외
-            if full_path.startswith("api/"):
-                raise HTTPException(status_code=404, detail="API endpoint not found")
-            
-            index_path = os.path.join(build_path, "index.html")
-            if os.path.exists(index_path):
-                return FileResponse(index_path)
-            # 빌드 파일이 없으면 API만 서빙 (프론트엔드는 별도 컨테이너에서 서빙)
-            raise HTTPException(status_code=404, detail="Frontend is served on port 3000")
+    
+    # favicon, manifest 등 빌드 루트의 파일들도 서빙
+    @app.get("/favicon.ico")
+    async def favicon():
+        favicon_path = os.path.join(build_path, "favicon.ico")
+        if os.path.exists(favicon_path):
+            return FileResponse(favicon_path)
+    
+    @app.get("/manifest.json")
+    async def manifest():
+        manifest_path = os.path.join(build_path, "manifest.json")
+        if os.path.exists(manifest_path):
+            return FileResponse(manifest_path)
+    
+    @app.get("/robots.txt")
+    async def robots():
+        robots_path = os.path.join(build_path, "robots.txt")
+        if os.path.exists(robots_path):
+            return FileResponse(robots_path)
+    
+    # React 라우팅을 위한 모든 경로를 index.html로 리다이렉트
+    # API 경로는 위에서 이미 처리되므로 여기서는 React 앱만 처리
+    @app.get("/{full_path:path}")
+    async def serve_react_app(full_path: str):
+        index_path = os.path.join(build_path, "index.html")
+        if os.path.exists(index_path):
+            return FileResponse(index_path)
+        return {"error": "React build files not found"}
