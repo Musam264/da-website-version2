@@ -155,9 +155,30 @@ function Navigator() {
     setShowLinks((prev) => !prev);
   }, []);
 
+  // 리퀴드 글래스 효과 활성화 여부 (true: 리퀴드 글래스, false: 기존 반투명 효과)
+  const useLiquidGlass = true;
+
+  // 리퀴드 글래스 스타일 객체 (npm 패키지 사용 시)
+  const liquidGlassStyle = useLiquidGlass ? {
+    background: theme === "black" 
+      ? "rgba(0, 0, 0, 0.25)" 
+      : "rgba(255, 255, 255, 0.25)",
+    backdropFilter: "blur(20px) saturate(180%)",
+    WebkitBackdropFilter: "blur(20px) saturate(180%)",
+    borderBottom: `1px solid ${theme === "black" 
+      ? "rgba(255, 255, 255, 0.18)" 
+      : "rgba(255, 255, 255, 0.18)"}`,
+    boxShadow: theme === "black"
+      ? "0 8px 32px 0 rgba(0, 0, 0, 0.3)"
+      : "0 8px 32px 0 rgba(0, 0, 0, 0.05)",
+  } : {};
+
   return (
     <header
-      className={`site-nav ${!showLinks ? "site-nav--links-hidden" : ""}`}
+      className={`site-nav ${!showLinks ? "site-nav--links-hidden" : ""} ${
+        useLiquidGlass ? "site-nav--liquid-glass" : ""
+      }`}
+      style={useLiquidGlass ? liquidGlassStyle : {}}
     >
       <div className="site-nav__inner">
         <div className="site-nav__brand-group">
