@@ -14,6 +14,7 @@ import Works from "./pages/works";
 import Login from "./pages/login";
 import Signup from "./pages/signup";
 import MyPage from "./pages/mypage";
+import MusicTest from "./pages/music-test";
 import { healthCheck } from "./utils/api";
 
 function App() {
@@ -47,6 +48,7 @@ function App() {
                   <Route path="/login" element={<Login />} />
                   <Route path="/signup" element={<Signup />} />
                   <Route path="/mypage" element={<MyPage />} />
+                  <Route path="/music-test" element={<MusicTest />} />
                   <Route path="/" element={<Navigate to="/da" replace />} />
                   <Route path="*" element={<Navigate to="/da" replace />} />
                 </Routes>

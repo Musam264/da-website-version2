@@ -20,7 +20,7 @@ echo "2️⃣ Nginx 서비스 상태:"
 sudo systemctl status nginx --no-pager | head -15
 echo ""
 
-# 3. 포트 확인
+# 3. 포트 확인x
 echo "3️⃣ 포트 사용 상태:"
 echo "   포트 80:"
 if sudo netstat -tuln | grep -q ":80 "; then
