@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import "./App.css";
 import "@fontsource/inter";
@@ -15,23 +15,8 @@ import Login from "./pages/login";
 import Signup from "./pages/signup";
 import MyPage from "./pages/mypage";
 import MusicTest from "./pages/music-test";
-import { healthCheck } from "./utils/api";
 
 function App() {
-  // FastAPI 서버 연결 확인 (개발용)
-  useEffect(() => {
-    const checkServer = async () => {
-      try {
-        const response = await healthCheck();
-        console.log("FastAPI 서버 연결 성공:", response);
-      } catch (error) {
-        console.warn("FastAPI 서버 연결 실패:", error.message);
-        console.warn("FastAPI 서버가 실행 중인지 확인하세요: uvicorn main:app --reload");
-      }
-    };
-    
-    checkServer();
-  }, []);
 
   return (
     <BrowserRouter>
